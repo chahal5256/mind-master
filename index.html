@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b18">
+<title>MIND MASTER | Premium Brain Games</title>
+<style>
+:root{--c:#00f5ff;--p:#a855f7;--bg:#080b18;--panel:#111a30;--line:#293b5c;--w:#f0f7ff;--g:#20e890}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#202b55,#080b18 65%);color:var(--w);font-family:Arial,sans-serif}
+header{text-align:center;padding:30px 10px 15px}
+.logo{font-size:clamp(29px,7vw,48px);font-weight:900;letter-spacing:3px;color:var(--c);text-shadow:0 0 12px var(--c),0 0 35px #007bff}
+.tag{color:#aabbd7;margin-top:10px;font-size:13px}
+.container{max-width:850px;margin:auto;padding:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0}
+.stat,.panel{background:linear-gradient(145deg,#151f39,#10172a);border:1px solid var(--line);border-radius:17px;padding:16px;text-align:center;box-shadow:0 8px 25px #0003}
+.stat small{color:#aabbd7}.stat strong{display:block;color:var(--c);font-size:23px;margin-top:7px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+button,select{background:#192640;color:white;border:1px solid #3b5577;border-radius:12px;padding:13px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:var(--c);box-shadow:0 0 14px #00eaff44}
+button:disabled{opacity:.5;cursor:not-allowed}
+.mode-btn{padding:18px 7px;font-weight:bold}.active{background:#073d4c;border-color:var(--c);color:var(--c)}
+.panel{padding:19px;margin-top:14px}
+h2{color:var(--c);font-size:20px}
+.controls{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+select{min-width:130px}
+.board{display:grid;gap:8px;max-width:430px;width:100%;margin:22px auto;aspect-ratio:1}
+.tile{display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#16445f,#242454);border:1px solid #00d9ff99;border-radius:12px;color:white;font-size:clamp(22px,6vw,38px);font-weight:bold;box-shadow:inset 0 0 15px #00eaff15,0 0 10px #00eaff20}
+.empty{background:#080e1c;border:1px dashed #354661;box-shadow:none}
+.message{color:var(--c);text-align:center;min-height:30px;margin:12px 0}
+.question{font-size:20px;line-height:1.9;margin:22px 0}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.answer{min-height:55px}.correct{background:#075a39;border-color:var(--g)}.wrong{background:#651d35;border-color:#ff547d}
+.hidden{display:none!important}
+.progress{height:5px;background:#26334c;border-radius:10px;overflow:hidden;margin:15px 0}
+.progress div{height:100%;background:var(--c);width:0%;transition:.3s}
+footer{text-align:center;padding:28px 10px;color:#7385a3;font-size:12px}
+#victory{color:var(--g);font-size:19px;text-align:center;padding:12px}
+@media(max-width:450px){.container{padding:9px}.panel{padding:13px}.stats{gap:6px}.stat{padding:11px 3px}.stat strong{font-size:19px}.board{gap:6px}.tile{border-radius:8px}.answers{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">MIND MASTER</div>
+<div class="tag">CHALLENGE YOUR BRAIN • MASTER YOUR MIND</div>
+<p style="color:var(--c)">✦ PREMIUM BRAIN CHALLENGE ✦</p>
+</header>
+<main class="container">
+<section class="stats">
+<div class="stat"><small>اسکور / SCORE</small><strong id="score">0</strong></div>
+<div class="stat"><small>وقت / TIME</small><strong id="timer">00:00</strong></div>
+<div class="stat"><small>ریکارڈ / BEST</small><strong id="best">0</strong></div>
+</section>
+<div class="modes">
+<button class="mode-btn active" id="slideMode">🔢 نمبر پزل</button>
+<button class="mode-btn" id="riddleMode">🧠 دماغی پہیلیاں</button>
+</div>
+<section class="panel" id="sliding">
+<h2>🔢 NUMBER SLIDING CHALLENGE</h2>
+<div class="controls">
+<select id="size"><option value="3">3 × 3 آسان</option><option value="4">4 × 4 مشکل</option></select>
+<button id="newGame">↻ نیا گیم</button>
+<button id="pause">⏸ روکیں</button>
+<button id="hint">💡 اشارہ</button>
+</div>
+<div class="progress"><div id="progressBar"></div></div>
+<div class="message" id="slideMessage">نمبرز ترتیب میں لگائیں!</div>
+<div id="board" class="board"></div>
+<div id="victory"></div>
+<p style="color:#aabbd7;font-size:13px;text-align:center">خالی جگہ کے ساتھ جڑا ہوا نمبر دبائیں۔</p>
+</section>
+<section class="panel hidden" id="riddles">
+<h2>🧠 BRAIN POWER CHALLENGE</h2>
+<div class="controls"><button id="nextRiddle">اگلی پہیلی ↻</button><button id="reveal">💡 اشارہ</button></div>
+<div class="progress"><div id="riddleProgress"></div></div>
+<div class="question" id="question"></div>
+<div class="answers" id="answers"></div>
+<div class="message" id="riddleMessage"></div>
+</section>
+<section class="panel">
+<h2>🏆 PLAYER RECORD</h2>
+<p>مکمل پزل: <strong id="wins">0</strong></p>
+<p>حل شدہ پہیلیاں: <strong id="solved">0</strong></p>
+<p>بہترین اسکور: <strong id="record">0</strong></p>
+<button id="resetStats">ریکارڈ ری سیٹ کریں</button>
+</section>
+</main>
+<footer>MIND MASTER © 2026<br>THINK • PLAY • WIN</footer>
+<script>
+const $=id=>document.getElementById(id);
+let board=[],size=3,moves=0,score=0,seconds=0,clock=null,paused=false,won=false,currentMode="slide",currentRiddle=0,answered=false;
+let wins=Number(localStorage.getItem("mmWins")||0),solved=Number(localStorage.getItem("mmSolved")||0);
+const riddles=[
+{q:"وہ کون سی چیز ہے جو جتنی زیادہ سوکھتی ہے اتنی زیادہ گیلی ہوتی ہے؟",a:["تولیہ","آگ","ریت","کپڑا"],c:0,h:"نہانے کے بعد اسے استعمال کرتے ہیں۔"},
+{q:"ایسی کون سی چیز ہے جس کے دانت ہیں مگر کاٹ نہیں سکتی؟",a:["شیر","کنگھی","چاقو","آری"],c:1,h:"بالوں کو سنوارتی ہے۔"},
+{q:"کون سا مہینہ 28 دن رکھتا ہے؟",a:["فروری","جنوری","تمام مہینے","مارچ"],c:2,h:"سوال دوبارہ غور سے پڑھیں۔"},
+{q:"وہ کیا ہے جو آپ کا ہے مگر دوسرے زیادہ استعمال کرتے ہیں؟",a:["نام","موبائل","گھر","پیسہ"],c:0,h:"لوگ آپ کو اسی سے پکارتے ہیں۔"},
+{q:"کس چیز کی گردن ہے مگر سر نہیں؟",a:["انسان","بوتل","درخت","پرندہ"],c:1,h:"اس میں پانی بھرا جاتا ہے۔"},
+{q:"وہ کیا ہے جو چلتا ہے مگر پاؤں نہیں؟",a:["گھڑی","گاڑی","کتا","بچہ"],c:0,h:"یہ وقت بتاتی ہے۔"},
+{q:"کون سی چیز ٹوٹتی ہے مگر آواز نہیں کرتی؟",a:["شیشہ","وعدہ","پتھر","لکڑی"],c:1,h:"اسے پورا کرنا چاہیے۔"},
+{q:"ایک کمرے میں چار کونے ہیں، ہر کونے میں ایک بلی ہے۔ کتنی بلیاں ہیں؟",a:["4","8","12","16"],c:0,h:"ہر کونے میں ایک بلی ہے۔"},
+{q:"دو باپ اور دو بیٹے بازار گئے، تین آم خریدے۔ ہر ایک کو ایک آم ملا۔ کیسے؟",a:["ایک نے نہیں کھایا","تین افراد تھے","چار افراد تھے","دو آم تھے"],c:1,h:"دادا، باپ اور بیٹا۔"},
+{q:"کون سی چیز پانی پیتے ہی مر جاتی ہے؟",a:["پودا","مچھلی","آگ","پرندہ"],c:2,h:"اسے بجھانے کے لیے پانی استعمال ہوتا ہے۔"},
+{q:"آپ کے پاس پانچ سیب ہیں، دو آپ نے لے لیے۔ آپ کے پاس کتنے ہیں؟",a:["3","2","5","7"],c:1,h:"آپ نے دو اپنے پاس لیے۔"},
+{q:"کون سی چیز بغیر پروں کے اڑتی ہے؟",a:["وقت","مچھلی","پتھر","درخت"],c:0,h:"یہ واپس نہیں آتا۔"}
+];
+function best(){return Number(localStorage.getItem("mmBest")||0)}
+function updateStats(){
+$("score").textContent=score;
+$("timer").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+$("best").textContent=best();$("record").textContent=best();
+$("wins").textContent=wins;$("solved").textContent=solved;
+}
+function saveBest(){if(score>best())localStorage.setItem("mmBest",score);updateStats()}
+function stopClock(){clearInterval(clock);clock=null}
+function startClock(){
+stopClock();
+clock=setInterval(()=>{if(!paused&&!won){seconds++;updateStats()}},1000);
+}
+function neighbors(i){
+let r=Math.floor(i/size),c=i%size,n=[];
+if(r>0)n.push(i-size);if(r<size-1)n.push(i+size);
+if(c>0)n.push(i-1);if(c<size-1)n.push(i+1);
+return n;
+}
+function shuffleBoard(){
+stopClock();size=Number($("size").value);
+board=Array.from({length:size*size-1},(_,i)=>i+1);board.push(0);
+for(let i=0;i<400*size;i++){
+let z=board.indexOf(0),n=neighbors(z),pick=n[Math.floor(Math.random()*n.length)];
+[board[z],board[pick]]=[board[pick],board[z]];
+}
+moves=0;seconds=0;won=false;paused=false;
+$("pause").textContent="⏸ روکیں";$("victory").textContent="";
+$("slideMessage").textContent="گیم شروع ہوگیا!";
+renderBoard();updateProgress();updateStats();startClock();
+}
+function updateProgress(){
+let done=board.filter((v,i)=>v===i+1).length;
+$("progressBar").style.width=(done/board.length*100)+"%";
+}
+function renderBoard(){
+$("board").style.gridTemplateColumns=`repeat(${size},1fr)`;$("board").innerHTML="";
+board.forEach((v,i)=>{
+let b=document.createElement("button");
+b.className="tile"+(v===0?" empty":"");b.textContent=v||"";
+b.disabled=v===0||paused||won;b.setAttribute("aria-label",v?"نمبر "+v:"خالی جگہ");
+b.onclick=()=>moveTile(i);$("board").appendChild(b);
+});
+}
+function moveTile(i){
+if(paused||won)return;
+let z=board.indexOf(0);if(!neighbors(z).includes(i))return;
+[board[i],board[z]]=[board[z],board[i]];moves++;
+$("slideMessage").textContent="چالیں: "+moves;renderBoard();updateProgress();
+if(board.every((v,i)=>v===(i===board.length-1?0:i+1))){
+won=true;stopClock();
+let points=Math.max(50,300-moves*3-Math.floor(seconds/2));
+score+=points;wins++;localStorage.setItem("mmWins",wins);
+$("victory").textContent="🎉 شاندار! آپ جیت گئے! +"+points+" پوائنٹس";
+$("slideMessage").textContent="PUZZLE COMPLETED!";saveBest();renderBoard();
+}
+}
+function showHint(){
+if(currentMode==="slide"){
+if(won||paused)return;
+let z=board.indexOf(0),target=neighbors(z).sort((a,b)=>board[a]-board[b])[0];
+$("slideMessage").textContent="اشارہ: نمبر "+board[target]+" کو خالی جگہ پر لائیں۔";
+}else $("riddleMessage").textContent=riddles[currentRiddle].h;
+}
+function togglePause(){
+if(won)return;paused=!paused;
+$("pause").textContent=paused?"▶ دوبارہ شروع":"⏸ روکیں";
+$("slideMessage").textContent=paused?"گیم روک دیا گیا ہے":"گیم دوبارہ شروع!";
+renderBoard();
+}
+function showRiddle(){
+let r=riddles[currentRiddle];answered=false;
+$("question").textContent=r.q;$("riddleMessage").textContent="";
+$("riddleProgress").style.width=((currentRiddle+1)/riddles.length*100)+"%";
+$("answers").innerHTML="";
+r.a.forEach((answer,i)=>{
+let b=document.createElement("button");b.className="answer";b.textContent=answer;
+b.onclick=()=>{
+if(answered)return;answered=true;solved++;
+localStorage.setItem("mmSolved",solved);
+if(i===r.c){b.classList.add("correct");score+=20;$("riddleMessage").textContent="🎉 بالکل درست! +20 پوائنٹس"}
+else{b.classList.add("wrong");$("answers").children[r.c].classList.add("correct");$("riddleMessage").textContent="درست جواب: "+r.a[r.c]}
+saveBest();
+};$("answers").appendChild(b);
+});
+}
+function switchMode(mode){
+currentMode=mode;
+$("sliding").classList.toggle("hidden",mode!=="slide");
+$("riddles").classList.toggle("hidden",mode!=="riddle");
+$("slideMode").classList.toggle("active",mode==="slide");
+$("riddleMode").classList.toggle("active",mode==="riddle");
+if(mode==="riddle")showRiddle();else if(!clock&&!won)startClock();
+}
+$("slideMode").onclick=()=>switchMode("slide");
+$("riddleMode").onclick=()=>switchMode("riddle");
+$("newGame").onclick=shuffleBoard;
+$("size").onchange=shuffleBoard;
+$("pause").onclick=togglePause;
+$("hint").onclick=showHint;$("reveal").onclick=showHint;
+$("nextRiddle").onclick=()=>{currentRiddle=(currentRiddle+1)%riddles.length;showRiddle()};
+$("resetStats").onclick=()=>{
+if(!confirm("کیا آپ تمام ریکارڈ ختم کرنا چاہتے ہیں؟"))return;
+["mmBest","mmWins","mmSolved"].forEach(k=>localStorage.removeItem(k));
+wins=0;solved=0;score=0;updateStats();
+};
+updateStats();shuffleBoard();
+</script>
+</body>
+</html>
